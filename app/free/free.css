@@ -1,0 +1,388 @@
+/* Free tarot — reuses the AETHEROS v2 tokens (obsidian / gold / ivory). */
+
+.taro-form {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+.taro-field {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.taro-field > legend,
+.taro-field > label {
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding: 0;
+}
+
+.taro-modes {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.taro-mode {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 18px 20px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--panel);
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+.taro-mode:has(input:focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.taro-mode.is-on {
+  border-color: var(--gold);
+  background: var(--panel-warm);
+}
+
+.taro-mode input,
+.taro-cat input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.taro-mode__count {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--amber);
+}
+
+.taro-mode__name {
+  font-family: var(--font-thai-display), serif;
+  font-size: 22px;
+  color: var(--ivory);
+}
+
+.taro-mode__desc {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.taro-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.taro-cat {
+  position: relative;
+  padding: 10px 18px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-size: 15px;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.taro-cat.is-on {
+  border-color: var(--gold);
+  color: var(--obsidian);
+  background: var(--gold);
+}
+
+.taro-cat:has(input:focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.taro-field textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--ivory);
+  font: inherit;
+  resize: vertical;
+}
+
+.taro-field textarea:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.taro-hint {
+  font-size: 13px;
+  color: var(--ink-faint);
+  margin: 0;
+}
+
+.taro-error {
+  padding: 12px 16px;
+  border: 1px solid var(--crimson);
+  border-radius: 4px;
+  color: #f3c9c9;
+  background: rgba(139, 0, 0, 0.18);
+  font-size: 14px;
+}
+
+.taro-submit {
+  align-self: flex-start;
+  min-width: 260px;
+}
+
+.taro-submit:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.taro-quota {
+  margin-top: -12px;
+}
+
+.taro-note {
+  max-width: 880px;
+  margin: 36px auto 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-faint);
+  text-align: center;
+}
+
+.taro-note a {
+  color: var(--gold);
+}
+
+/* ---------- result ---------- */
+
+.taro-result {
+  max-width: 880px;
+}
+
+.taro-result__title {
+  font-size: clamp(32px, 6vw, 56px);
+  margin: 8px 0 20px;
+}
+
+.taro-question {
+  margin: 0 0 28px;
+  padding-left: 18px;
+  border-left: 2px solid var(--gold);
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.taro-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.taro-cardf {
+  margin: 0;
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.taro-cardimg {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--abyss);
+}
+
+.taro-cardimg.is-rev img {
+  transform: rotate(180deg);
+}
+
+.taro-cardimg img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.taro-cardf figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.taro-cardpos {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.taro-cardf strong {
+  color: var(--ivory);
+  font-weight: 600;
+}
+
+.taro-cardf em {
+  font-size: 12px;
+  color: var(--crimson-soft, #c98b8b);
+}
+
+.taro-summary,
+.taro-soul,
+.taro-advice {
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--panel);
+  padding: 24px 26px;
+  margin-bottom: 24px;
+}
+
+.taro-summary h2,
+.taro-soul h2,
+.taro-advice h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-thai-display), serif;
+  font-size: 22px;
+  color: var(--gold);
+}
+
+.taro-summary p,
+.taro-advice p {
+  margin: 0;
+  line-height: 1.8;
+  color: var(--ink);
+}
+
+.taro-soul dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.taro-soul dt {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.taro-soul dd {
+  margin: 4px 0 0;
+  line-height: 1.75;
+}
+
+.taro-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.taro-section h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  color: var(--ivory);
+}
+
+.taro-section p {
+  margin: 0;
+  line-height: 1.8;
+  color: var(--ink-soft);
+}
+
+.taro-feedback {
+  margin: 8px 0 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.taro-feedback__row {
+  display: flex;
+  gap: 6px;
+}
+
+.taro-feedback__row button {
+  padding: 6px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--gold);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.taro-feedback__row button:hover,
+.taro-feedback__row button:focus-visible {
+  border-color: var(--gold);
+}
+
+.taro-feedback textarea {
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--ivory);
+  font: inherit;
+  max-width: 420px;
+}
+
+.taro-result__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .taro-cardf { width: calc(50% - 10px); }
+  .taro-submit { align-self: stretch; min-width: 0; }
+}
+
+/* ---------- booking slots ---------- */
+
+.slots { border: 1px solid var(--rule); border-radius: 4px; background: var(--panel); padding: 24px; }
+.slots__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.slots__month { margin: 0; font-family: var(--font-thai-display), serif; font-size: 22px; color: var(--ivory); }
+.slots__dow, .slots__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 14px; }
+.slots__dow span { text-align: center; font-size: 12px; letter-spacing: .08em; color: var(--ink-faint); }
+.slots__pad { display: block; }
+.slots__day {
+  position: relative; aspect-ratio: 1; display: flex; flex-direction: column; gap: 4px;
+  align-items: center; justify-content: center; border: 1px solid var(--rule); border-radius: 4px;
+  background: transparent; color: var(--ink-faint); font: inherit; font-size: 15px; cursor: not-allowed;
+}
+.slots__day.is-open { color: var(--ivory); border-color: rgba(197,142,59,.55); cursor: pointer; }
+.slots__day.is-open:hover { border-color: var(--gold); background: var(--panel-warm); }
+.slots__day.is-picked { border-color: var(--gold); background: var(--gold); color: var(--obsidian); }
+.slots__day:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.slots__dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
+.slots__day.is-picked .slots__dot { background: var(--obsidian); }
+.slots__hint { margin: 14px 0 0; font-size: 13px; color: var(--ink-faint); }
+.slots__form { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.slots__form label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--gold); }
+.slots__form input, .slots__form select {
+  padding: 10px 12px; border: 1px solid var(--rule); border-radius: 4px;
+  background: var(--abyss); color: var(--ivory); font: inherit;
+}
+.slots__picked { margin: 0; font-size: 15px; color: var(--ivory); }
+.slots__picked select { margin-left: 6px; padding: 4px 8px; border: 1px solid var(--rule); border-radius: 4px; background: var(--abyss); color: var(--ivory); font: inherit; }
+.slots__done { margin-top: 18px; padding: 16px; border: 1px solid var(--gold); border-radius: 4px; background: var(--panel-warm); display: flex; flex-direction: column; gap: 12px; }
+.slots__done p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--ink); }
+@media (max-width: 640px) { .slots { padding: 16px; } .slots__day { font-size: 13px; } }

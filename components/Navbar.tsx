@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 
 const links = [
   { href: "/", label: "หน้าแรก" },
+  { href: "/free", label: "เปิดไพ่ฟรี" },
   { href: "/services", label: "บริการดูดวง" },
   { href: "/queue", label: "คิวดูดวง" },
   { href: "/articles", label: "บทความ" },
@@ -35,6 +36,9 @@ export default function Navbar() {
             </li>
           ))}
         </ul>
+        <Link className="btn btn--gold nav__cta" href="/free">
+          เปิดไพ่ฟรี
+        </Link>
         <Link className="btn btn--ghost nav__cta" href="/queue">
           จองคิวดูดวง
         </Link>

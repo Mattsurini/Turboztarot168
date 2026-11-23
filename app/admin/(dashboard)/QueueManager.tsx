@@ -15,7 +15,7 @@ export type BookingRow = {
 
 export type ServiceOption = { name: string; table: string };
 
-const STATUSES = ["รับคิวแล้ว", "กำลังทำนาย", "ส่งคำทำนายแล้ว"];
+const STATUSES = ["รอตรวจสอบ", "รับคิวแล้ว", "กำลังทำนาย", "ส่งคำทำนายแล้ว"];
 
 export default function QueueManager({
   bookings,

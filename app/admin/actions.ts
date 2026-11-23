@@ -14,6 +14,7 @@ import {
   updateRow,
   SERVICE_TABLES,
 } from "@/lib/notion-data";
+import { requireNotion } from "@/lib/notion";
 import { localInputToBangkokISO } from "@/lib/format";
 
 /*
@@ -223,5 +224,61 @@ export async function deleteBooking(formData: FormData): Promise<Result> {
     return { ok: false, error: friendlyError(e) };
   }
   revalidatePath("/admin/queue");
+  return { ok: true };
+}
+
+// ---------- Tarot admin ----------
+
+const rt = (v: unknown) => [{ type: "text" as const, text: { content: String(v ?? "").slice(0, 1900) } }];
+
+/** Update one card's Thai meanings. Only the editable fields are sent. */
+export async function updateCard(formData: FormData): Promise<Result> {
+  const guard = await requireAdmin();
+  if (!guard.ok) return guard;
+  const id = String(formData.get("id") ?? "");
+  if (!id) return { ok: false, error: "ไม่พบไพ่ที่ต้องการแก้" };
+  try {
+    await requireNotion().pages.update({
+      page_id: id,
+      properties: {
+        keywords: { rich_text: rt(formData.get("keywords")) },
+        upright: { rich_text: rt(formData.get("upright")) },
+        reversed: { rich_text: rt(formData.get("reversed")) },
+        active: { checkbox: formData.get("active") === "on" },
+      },
+    } as never);
+  } catch (e) {
+    return { ok: false, error: friendlyError(e) };
+  }
+  revalidatePath("/admin/cards");
+  return { ok: true };
+}
+
+/** Weekly availability grid. Slots are derived on read, so only the window is stored. */
+export async function updateAvailability(formData: FormData): Promise<Result> {
+  const guard = await requireAdmin();
+  if (!guard.ok) return guard;
+  const id = String(formData.get("id") ?? "");
+  if (!id) return { ok: false, error: "ไม่พบแถวตารางว่าง" };
+  const hhmm = /^\d{1,2}:\d{2}$/;
+  const start = String(formData.get("start") ?? "");
+  const end = String(formData.get("end") ?? "");
+  if (!hhmm.test(start) || !hhmm.test(end))
+    return { ok: false, error: "เวลาเริ่ม/สิ้นสุดต้องเป็นรูปแบบ HH:MM" };
+  try {
+    await requireNotion().pages.update({
+      page_id: id,
+      properties: {
+        open: { checkbox: formData.get("open") === "on" },
+        start_time: { rich_text: rt(start) },
+        end_time: { rich_text: rt(end) },
+        slot_minutes: { number: Math.min(240, Math.max(15, Number(formData.get("slotMinutes")) || 60)) },
+        blackout: { rich_text: rt(formData.get("blackout")) },
+      },
+    } as never);
+  } catch (e) {
+    return { ok: false, error: friendlyError(e) };
+  }
+  revalidatePath("/admin/availability");
   return { ok: true };
 }

@@ -111,7 +111,12 @@ export async function getBookingsForCalendar(): Promise<CalendarBooking[]> {
   const rows = (await getBookingsAll()) as CalendarBooking[];
   return rows
     .filter(
-      (b) => b.scheduled_at && b.status !== "ส่งคำทำนายแล้ว" && b.status !== "ยกเลิก"
+      (b) =>
+        b.scheduled_at &&
+        b.status !== "ส่งคำทำนายแล้ว" &&
+        b.status !== "ยกเลิก" &&
+        // Requests from the booking form stay private until พี่หมอ accepts them.
+        b.status !== "รอตรวจสอบ"
     )
     .map(({ id, name, status, scheduled_at }) => ({ id, name, status, scheduled_at }));
 }

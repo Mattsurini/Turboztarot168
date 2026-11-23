@@ -23,5 +23,15 @@
 		// Enable image optimization
 		// see https://opennext.js.org/cloudflare/howtos/image
 		"binding": "IMAGES"
-	}
+	},
+	"d1_databases": [
+		{
+			// Quota, feedback and rate limits. Local dev uses miniflare sqlite; swap
+			// database_id for the real one from `wrangler d1 create` before deploy.
+			"binding": "DB",
+			"database_name": "turboztarot168-db",
+			"database_id": "00000000-0000-0000-0000-000000000000",
+			"migrations_dir": "migrations"
+		}
+	]
 }

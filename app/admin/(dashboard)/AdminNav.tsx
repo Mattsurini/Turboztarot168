@@ -6,6 +6,9 @@ import { usePathname } from "next/navigation";
 const nav = [
   { href: "/admin", label: "แดชบอร์ด" },
   { href: "/admin/queue", label: "คิว" },
+  { href: "/admin/availability", label: "ตารางว่าง" },
+  { href: "/admin/cards", label: "ไพ่" },
+  { href: "/admin/ai", label: "AI" },
   { href: "/admin/services", label: "บริการ" },
   { href: "/admin/articles", label: "บทความ" },
   { href: "/admin/categories", label: "หมวดหมู่" },
