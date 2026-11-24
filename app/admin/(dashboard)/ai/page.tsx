@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getAdminUser } from "@/lib/admin";
-import { getAdminAvailability, getAdminCards, getAdminReadings } from "@/lib/tarot/admin-data";
+import { getAdminReadings } from "@/lib/tarot/admin-data";
 import { db } from "@/lib/db";
 import { aiConfigured } from "@/lib/tarot/ai";
 import AiPanel from "../AiPanel";

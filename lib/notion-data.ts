@@ -71,10 +71,6 @@ function qnum(p: PageObjectResponse, name: string): number | null {
   return c?.number ?? null;
 }
 
-function qbool(p: PageObjectResponse, name: string): boolean {
-  const c = q<{ checkbox?: boolean }>(p, name);
-  return c?.checkbox ?? false;
-}
 
 function qdate(p: PageObjectResponse, name: string): string | null {
   const c = q<{ date?: { start?: string | null } | null }>(p, name);

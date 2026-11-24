@@ -1,21 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import type { Service } from "@/lib/types";
-import { lineOaUrl, isLineConfigured } from "@/lib/site";
+import { lineOaUrl } from "@/lib/site";
 
 export default function BookingWidget({ services }: { services: Service[] }) {
   const [serviceId, setServiceId] = useState("");
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
-  const [checking, setChecking] = useState(false);
 
   const selectedService = services.find((s) => s.id === serviceId);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (checking) return;
     if (!selectedService) {
       setMessage("กรุณาเลือกบริการ");
       return;
@@ -74,8 +71,7 @@ export default function BookingWidget({ services }: { services: Service[] }) {
 
         <button
             type="submit"
-            disabled={checking}
-            className="w-full bg-line px-6 py-3 font-bold text-white transition-[filter] hover:brightness-95 disabled:opacity-60"
+            className="w-full bg-line px-6 py-3 font-bold text-white transition-[filter] hover:brightness-95"
           >
             จองคิวดูดวงผ่าน LINE
           </button>
