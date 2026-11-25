@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { CATEGORIES } from "@/lib/tarot/categories";
 import type { SpreadId } from "@/lib/tarot/spread.ts";
+import TarotRitual from "./ritual/TarotRitual";
 
 const MODES: { id: SpreadId; name: string; desc: string; count: string }[] = [
   { id: "one", name: "ไพ่ใบเดียว", desc: "คำตอบสั้น ตรงประเด็น เหมาะกับคำถามที่ยังไม่ซับซ้อน", count: "1 ใบ" },
@@ -12,13 +12,11 @@ const MODES: { id: SpreadId; name: string; desc: string; count: string }[] = [
 ];
 
 export default function FreeTarotForm() {
-  const router = useRouter();
   const [spread, setSpread] = useState<SpreadId>("three");
   const [category, setCategory] = useState<string>("love");
   const [question, setQuestion] = useState("");
   const [remaining, setRemaining] = useState<number | null>(null);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [inRitual, setInRitual] = useState(false);
 
   useEffect(() => {
     fetch("/api/quota")
@@ -32,41 +30,25 @@ export default function FreeTarotForm() {
     [category]
   );
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (busy) return;
-    setError("");
-    setBusy(true);
-    const id =
-      globalThis.crypto?.randomUUID?.() ??
-      `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-    try {
-      const res = await fetch("/api/reading", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, spread, category, question: question.trim() }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) {
-        setError(
-          data.error === "quota"
-            ? "วันนี้ใช้ครบ 3 ครั้งแล้ว พรุ่งนี้รีเซ็ตใหม่ตอนเที่ยงคืน (เวลาไทย)"
-            : data.error === "rate"
-              ? "กดเร็วเกินไปนิด รอสักครู่แล้วลองอีกครั้ง"
-              : "ระบบขัดข้องชั่วคราว ยังไม่ถูกหักโควตาของคุณ ลองอีกครั้งได้เลย"
-        );
-        setBusy(false);
-        return;
-      }
-      router.push(`/free/result/${id}`);
-    } catch {
-      setError("เชื่อมต่อไม่ได้ ลองอีกครั้ง");
-      setBusy(false);
-    }
+  if (inRitual) {
+    return (
+      <TarotRitual
+        spread={spread}
+        category={category}
+        question={question}
+        onExit={() => setInRitual(false)}
+      />
+    );
   }
 
   return (
-    <form className="taro-form" onSubmit={submit}>
+    <form
+      className="taro-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        setInRitual(true);
+      }}
+    >
       <fieldset className="taro-field">
         <legend>เลือกการเปิดไพ่</legend>
         <div className="taro-modes">
@@ -119,11 +101,7 @@ export default function FreeTarotForm() {
         <p className="taro-hint">{question.length}/500 — ถ้าไม่ใส่ พี่หมอจะอ่านภาพรวมของหมวดที่เลือก</p>
       </div>
 
-      {error && <p className="taro-error" role="alert">{error}</p>}
-
-      <button className="btn btn--gold taro-submit" disabled={busy}>
-        {busy ? "กำลังสับไพ่และอ่านให้…" : "สับไพ่และเปิดคำทำนาย"}
-      </button>
+      <button className="btn btn--gold taro-submit" disabled={remaining === null || remaining === 0}>สับไพ่และเปิดคำทำนาย</button>
       <p className="taro-hint taro-quota">
         {remaining === null
           ? "ฟรี 3 ครั้ง/วัน"

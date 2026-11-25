@@ -4,7 +4,7 @@ import { getReading } from "../quota";
 import { readWithAi } from "./ai";
 import { PROMPT_VERSION } from "./prompts";
 import { CATEGORIES, type CategoryId } from "./deck/index.ts";
-import { SPREADS, categoryName, dbReading, drawFor, type SpreadId } from "./spread.ts";
+import { SPREADS, categoryName, dbReading, drawPicks, type SpreadId } from "./spread.ts";
 import { z } from "zod";
 
 export const CreateReadingSchema = z.object({
@@ -12,6 +12,7 @@ export const CreateReadingSchema = z.object({
   spread: z.enum(["one", "three", "soulmate"]),
   category: z.enum(["general", "love", "career", "finance", "relationship", "advice"]),
   question: z.string().max(500).optional().default(""),
+  picks: z.array(z.string().min(1).max(40)).max(78).optional(),
 });
 
 export type CreateReading = z.infer<typeof CreateReadingSchema>;
@@ -47,7 +48,7 @@ export async function createReading(
   }
 
   try {
-    const cards = drawFor(input.id, input.spread);
+    const cards = drawPicks(input.id, input.spread, input.picks ?? []);
     const fallback = dbReading(cards, input.category);
     const ai = await readWithAi({
       spreadTitle: SPREADS[input.spread].positions.map((p) => p.title).join(" / "),

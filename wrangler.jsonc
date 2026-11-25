@@ -26,11 +26,10 @@
 	},
 	"d1_databases": [
 		{
-			// Quota, feedback and rate limits. Local dev uses miniflare sqlite; swap
-			// database_id for the real one from `wrangler d1 create` before deploy.
+			// Quota, feedback and rate limits. Local dev uses miniflare sqlite.
 			"binding": "DB",
 			"database_name": "turboztarot168-db",
-			"database_id": "00000000-0000-0000-0000-000000000000",
+			"database_id": "eac3e2b3-19f9-43ef-8a72-c81314837ac6",
 			"migrations_dir": "migrations"
 		}
 	]

@@ -386,3 +386,196 @@
 .slots__done { margin-top: 18px; padding: 16px; border: 1px solid var(--gold); border-radius: 4px; background: var(--panel-warm); display: flex; flex-direction: column; gap: 12px; }
 .slots__done p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--ink); }
 @media (max-width: 640px) { .slots { padding: 16px; } .slots__day { font-size: 13px; } }
+
+/* ---------- ritual: shuffle / cut / fan / pick ---------- */
+
+.taro-ritual {
+  position: relative;
+  max-width: 880px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 640px;
+}
+
+.taro-ritual__hint {
+  margin: 0;
+  text-align: center;
+  font-size: 15px;
+  color: var(--amber);
+  min-height: 1.5em;
+}
+
+.taro-ritual__stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+/* CSS-only card back: gold geometry on obsidian (no asset exists in /cards). */
+.taro-cardback {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(197, 142, 59, 0.28) 0 8%, transparent 9%),
+    repeating-linear-gradient(45deg, rgba(197, 142, 59, 0.35) 0 1px, transparent 1px 10px),
+    repeating-linear-gradient(-45deg, rgba(197, 142, 59, 0.35) 0 1px, transparent 1px 10px),
+    var(--obsidian, #0d0b14);
+  border: 1px solid rgba(197, 142, 59, 0.7);
+  box-shadow: inset 0 0 0 4px var(--obsidian, #0d0b14), inset 0 0 0 5px rgba(197, 142, 59, 0.45);
+}
+
+.taro-ritual__deck {
+  position: relative;
+  width: 168px;
+  height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.taro-ritual__stack {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.taro-ritual__backcard {
+  position: absolute;
+  inset: 0;
+}
+.taro-ritual__backcard:nth-child(1) { transform: translate(10px, -8px) rotate(3deg); }
+.taro-ritual__backcard:nth-child(2) { transform: translate(-8px, -4px) rotate(-2.5deg); }
+
+.taro-ritual__decktap {
+  position: absolute;
+  inset: -12px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.taro-ritual__decktap:focus-visible,
+.taro-ritual__stack--cuttable:focus-visible,
+.taro-ritual__held:focus-visible,
+.taro-fan__card:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* the fan: pivot sits at the bottom-centre of the stage */
+.taro-fan {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 460px;
+}
+.taro-fan__layer {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+}
+.taro-fan__card {
+  position: absolute;
+  left: -42px;
+  bottom: -63px; /* pivot: card centre sits on the fan's bottom-centre point */
+  width: 84px;
+  height: 126px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: filter 160ms var(--ease, ease);
+}
+.taro-fan__card:hover:not(:disabled) { filter: brightness(1.25); }
+.taro-fan__card.is-off { visibility: hidden; pointer-events: none; }
+.taro-fan__card:disabled { cursor: default; }
+
+@media (min-width: 1024px) {
+  .taro-fan__card { width: 96px; height: 144px; left: -48px; bottom: -72px; }
+}
+
+/* picked row: origin at stage centre, each card flies from the fan area up */
+.taro-ritual__row {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+.taro-ritual__pick {
+  position: absolute;
+  left: -52px;
+  top: -78px;
+  width: 104px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.taro-ritual__pickcard {
+  width: 104px;
+  height: 156px;
+  border-radius: 6px;
+  overflow: hidden;
+  perspective: 600px;
+}
+.taro-ritual__pickcard img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.taro-ritual__back {
+  width: 100%;
+  height: 100%;
+}
+.taro-ritual__pick figcaption {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--amber);
+}
+
+/* held card, centred stage-mid (framer supplies the -50%/-50% centering) */
+.taro-ritual__held {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.taro-ritual__held .taro-ritual__pickcard {
+  width: 150px;
+  height: 225px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--gold);
+}
+
+.taro-ritual__acts {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.taro-ritual__acts .btn { min-width: 180px; }
+.taro-ritual__acts .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+@media (max-width: 639px) {
+  .taro-ritual { min-height: 560px; }
+  /* 3-layer fan is only ~270px tall on phones: let the stage collapse so the
+     tappable arc sits near the hint instead of 400px of dead space below it */
+  .taro-fan { min-height: 320px; }
+  .taro-ritual__pickcard { width: 84px; height: 126px; }
+  .taro-ritual__pick { left: -42px; }
+  .taro-ritual__held .taro-ritual__pickcard { width: 120px; height: 180px; }
+}

@@ -4,7 +4,6 @@ import { siteCanonical, lineOaUrl } from "@/lib/site";
 import { formatThaiDate } from "@/lib/format";
 import JsonLd from "@/components/JsonLd";
 import QueueCalendar from "@/components/QueueCalendar";
-import BookingSlots from "@/components/BookingSlots";
 import CarsCarousel from "@/components/CarsCarousel";
 
 export const dynamic = "force-dynamic";
@@ -167,22 +166,6 @@ export default async function HomePage() {
           <div className="cars-rail">
             <CarsCarousel services={services} />
           </div>
-        </div>
-      </section>
-
-      {/* Booking slots — availability grid, request lands in Notion as รอตรวจสอบ */}
-      <section className="section" id="booking">
-        <div className="wrap">
-          <div className="shead">
-            <p className="kicker">เลือกวันและเวลาที่ว่าง</p>
-            <h2>จองคิวดูดวง</h2>
-            <div className="rule"></div>
-          </div>
-          <BookingSlots services={services} />
-          <p className="slots__hint">
-            การส่งคำขอไม่ใช่การยืนยันคิว — พี่หมอจะตอบกลับผ่าน LINE เพื่อยืนยันอีกครั้ง
-            ช่วงที่รอตรวจสอบจะยังไม่แสดงบนปฏิทินคิว
-          </p>
         </div>
       </section>
 

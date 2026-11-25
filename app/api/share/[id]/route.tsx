@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { loadReading } from "@/lib/tarot/engine";
 import { categoryName } from "@/lib/tarot/categories";
+import { cardBySlug } from "@/lib/tarot/deck";
 
 export const runtime = "nodejs";
 export const size = { width: 1080, height: 1350 };
@@ -58,7 +59,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
             >
               <div style={{ display: "flex", fontSize: 20, color: dim, width: 156 }}>{c.position}</div>
               <div style={{ display: "flex", fontSize: 30, color: ivory }}>
-                {c.name}
+                {cardBySlug.get(c.slug)?.nameEn ?? c.name}
                 {c.isReversed ? " · กลับหัว" : ""}
               </div>
               <div style={{ display: "flex", fontSize: 18, color: dim, marginLeft: "auto" }}>

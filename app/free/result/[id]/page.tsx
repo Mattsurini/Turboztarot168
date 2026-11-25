@@ -4,6 +4,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { loadReading } from "@/lib/tarot/engine";
 import { categoryName } from "@/lib/tarot/categories";
+import { cardBySlug } from "@/lib/tarot/deck";
 import Feedback from "@/components/Feedback";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +32,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
               <div className={`taro-cardimg ${c.isReversed ? "is-rev" : ""}`}>
                 <Image
                   src={`/cards/${c.slug}.webp`}
-                  alt={`${c.name}${c.isReversed ? " กลับหัว" : ""}`}
+                  alt={`${cardBySlug.get(c.slug)?.nameEn ?? c.name}${c.isReversed ? " กลับหัว" : ""}`}
                   width={200}
                   height={335}
                   sizes="(max-width: 640px) 45vw, 200px"
@@ -39,7 +40,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
               </div>
               <figcaption>
                 <span className="taro-cardpos">{c.position}</span>
-                <strong>{c.name}</strong>
+                <strong>{cardBySlug.get(c.slug)?.nameEn ?? c.name}</strong>
                 {c.isReversed && <em> ไพ่กลับหัว</em>}
               </figcaption>
             </figure>
@@ -89,7 +90,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
         <p className="taro-note">
           ผลนี้อ่านจากไพ่ที่คุณเปิด ไม่ใช่คำพยากรณ์ที่รับประกันอนาคต —
           ใช้เป็นกระจกส่องใจ แล้วตัดสินใจด้วยตัวเองเสมอ
-          {reading.source === "db" && " (คำทำนายนี้มาจากคลังความหมายของเว็บ)"}
+          {reading.source === "db" && ` (คำทำนายนี้มาจากคลังความหมายของเว็บ${reading.spread === "soulmate" ? " · ยังไม่มีโปรไฟล์เนื้อคู่รวม เพราะระบบ AI ไม่ทำงานในรอบนี้" : ""})`}
         </p>
       </div>
     </section>

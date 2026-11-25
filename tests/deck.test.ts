@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { DECK, CATEGORIES } from "../lib/tarot/deck/index.ts";
-import { SPREADS, drawFor, dbReading } from "../lib/tarot/spread.ts";
+import { DECK, CATEGORIES, cardBySlug } from "../lib/tarot/deck/index.ts";
+import { SPREADS, drawFor, drawPicks, dbReading } from "../lib/tarot/spread.ts";
 
 test("deck is 78 unique cards: 22 major + 14 per suit", () => {
   assert.equal(DECK.length, 78);
@@ -44,10 +44,39 @@ test("draw is deterministic per reading id and never repeats a card", () => {
   assert.notEqual(drawFor("a", "three")[0].slug, drawFor("b", "three")[0].slug);
 });
 
-test("orientations are mixed, not all one way", () => {
-  const all = Array.from({ length: 200 }, (_, i) => drawFor(`seed${i}`, "soulmate")).flat();
-  const reversed = all.filter((c) => c.isReversed).length;
-  assert.ok(reversed > all.length * 0.35 && reversed < all.length * 0.65, `${reversed}/${all.length}`);
+test("drawPicks returns exactly the user's picked cards, in place order, and is deterministic", () => {
+  const picks = ["swords-08", "pentacles-13", "pentacles-03"];
+  const a = drawPicks("reading-xyz", "three", picks);
+  const b = drawPicks("reading-xyz", "three", picks);
+  assert.deepEqual(a.map((c) => c.slug), picks);
+  assert.deepEqual(a.map((c) => c.position.title), SPREADS.three.positions.map((p) => p.title));
+  assert.deepEqual(
+    a.map((c) => c.slug + c.isReversed),
+    b.map((c) => c.slug + c.isReversed),
+    "same id + picks must reproduce the same orientations"
+  );
+  for (const c of a) assert.equal(c.name, cardBySlug.get(c.slug)!.name);
+});
+
+test("drawPicks rejects bad input (unknown slug, duplicate, wrong count) and falls back to the id draw", () => {
+  const base = drawFor("reading-xyz", "three").map((c) => c.slug + c.isReversed);
+  const bad = [
+    ["no-such-card", "pentacles-13", "pentacles-03"],
+    ["swords-08", "swords-08", "pentacles-03"],
+    ["swords-08", "pentacles-13"],
+    ["swords-08", "pentacles-13", "pentacles-03", "wands-01"],
+    [],
+  ];
+  for (const p of bad) {
+    assert.deepEqual(drawPicks("reading-xyz", "three", p).map((c) => c.slug + c.isReversed), base, JSON.stringify(p));
+  }
+});
+
+test("orientations are always upright — Thai style reads no reversed cards", () => {
+  const all = Array.from({ length: 20 }, (_, i) => drawFor(`seed${i}`, "soulmate")).flat();
+  for (const c of all) assert.equal(c.isReversed, false);
+  const picked = drawPicks("seed-p", "three", ["swords-08", "pentacles-13", "pentacles-03"]);
+  for (const c of picked) assert.equal(c.isReversed, false);
 });
 
 test("dbReading always returns full text for every card, no placeholders", () => {

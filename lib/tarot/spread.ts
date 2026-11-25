@@ -1,4 +1,4 @@
-import { DECK, CATEGORIES, type CategoryId } from "./deck/index.ts";
+import { DECK, CATEGORIES, cardBySlug, type CategoryId } from "./deck/index.ts";
 import type { Card } from "./types.ts";
 
 export type SpreadId = "one" | "three" | "soulmate";
@@ -57,9 +57,10 @@ export function draw(seed: number, spread: SpreadId): DrawnCard[] {
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
   const positions = SPREADS[spread].positions;
+  // สไตล์ไทย: ไพ่ไม่กลับหัว — อ่านจากด้านตั้งเสมอ
   return pool.slice(0, positions.length).map((card, i) => ({
     ...card,
-    isReversed: next() < 0.5,
+    isReversed: false,
     position: positions[i],
   }));
 }
@@ -76,6 +77,24 @@ function hash(s: string): number {
 /** Same reading id always redraws the same cards, so the server can re-render a result. */
 export function drawFor(id: string, spread: SpreadId): DrawnCard[] {
   return draw(hash(`${id}:${spread}`), spread);
+}
+
+/**
+ * The user's actual picks from the fan, in place order. Orientation still comes
+ * from a seeded stream so a re-render reproduces the same reading. Bad input
+ * (unknown/duplicated slugs, wrong count) falls back to the id draw.
+ */
+export function drawPicks(id: string, spread: SpreadId, picks: string[]): DrawnCard[] {
+  const positions = SPREADS[spread].positions;
+  const known = picks.filter((s) => cardBySlug.has(s));
+  if (known.length !== positions.length || new Set(known).size !== known.length) {
+    return drawFor(id, spread);
+  }
+  return known.map((slug, i) => ({
+    ...cardBySlug.get(slug)!,
+    isReversed: false,
+    position: positions[i],
+  }));
 }
 
 export function categoryName(id: CategoryId): string {
