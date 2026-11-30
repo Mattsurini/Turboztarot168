@@ -2,9 +2,16 @@
 
 import { useState } from "react";
 
+const RATINGS = [
+  [1, "ไม่โดน"],
+  [3, "พอได้"],
+  [5, "โดนมาก"],
+] as const;
+
 /** One-tap feedback; submitting twice is harmless (same reading id). */
 export default function Feedback({ readingId }: { readingId: string }) {
   const [sent, setSent] = useState(false);
+  const [closed, setClosed] = useState(false);
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -23,15 +30,19 @@ export default function Feedback({ readingId }: { readingId: string }) {
     }
   }
 
+  if (closed) return null;
   if (sent) return <p className="taro-hint">ขอบคุณสำหรับความคิดเห็นครับ 🙏</p>;
 
   return (
     <div className="taro-feedback">
-      <p>คำทำนายนี้ตรงกับที่รู้สึกไหม</p>
+      <button type="button" className="taro-feedback__close" onClick={() => setClosed(true)} aria-label="ปิดกล่องฟีดแบ็ก">
+        ×
+      </button>
+      <p>คำทำนายนี้โดนไหม?</p>
       <div className="taro-feedback__row">
-        {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} type="button" onClick={() => send(n)} disabled={busy} aria-label={`ให้ ${n} ดาว`}>
-            {"★".repeat(n)}
+        {RATINGS.map(([rating, label]) => (
+          <button key={rating} type="button" onClick={() => send(rating)} disabled={busy} aria-label={label}>
+            {label}
           </button>
         ))}
       </div>

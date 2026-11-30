@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const links = [
   { href: "/", label: "หน้าแรก" },
   { href: "/free", label: "เปิดไพ่ฟรี" },
+  { href: "/fortune", label: "ดูดวงพื้นฐาน" },
   { href: "/services", label: "บริการดูดวง" },
   { href: "/queue", label: "คิวดูดวง" },
   { href: "/articles", label: "บทความ" },
@@ -17,7 +18,20 @@ const links = [
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const burger = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        burger.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
     <header className="nav">
@@ -43,6 +57,7 @@ export default function Navbar() {
           จองคิวดูดวง
         </Link>
         <button
+          ref={burger}
           className="nav__burger"
           aria-label="เปิดเมนู"
           aria-expanded={open}

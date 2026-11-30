@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { loadReading } from "@/lib/tarot/engine";
 import { categoryName } from "@/lib/tarot/categories";
 import { cardBySlug } from "@/lib/tarot/deck";
+import { analyzeSpread } from "@/lib/tarot/reading-view.ts";
 
 export const runtime = "nodejs";
 export const size = { width: 1080, height: 1350 };
@@ -22,6 +23,15 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const ivory = "#f4ede1";
   const dim = "#8d7d68";
   const line = reading.summary.length > 130 ? `${reading.summary.slice(0, 127)}…` : reading.summary;
+  const pattern = analyzeSpread(
+    reading.cards.flatMap((c) => {
+      const card = cardBySlug.get(c.slug);
+      return card
+        ? [{ slug: card.slug, name: card.name, keywords: card.keywords, num: card.num, suit: card.suit, arcana: card.arcana }]
+        : [];
+    })
+  ).patterns[0];
+  const patternLine = pattern.length > 110 ? `${pattern.slice(0, 107)}…` : pattern;
 
   return new ImageResponse(
     (
@@ -70,6 +80,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+          <div style={{ display: "flex", fontSize: 24, lineHeight: 1.5, color: gold }}>รูปแบบสำรับ: {patternLine}</div>
           <div style={{ display: "flex", fontSize: 32, lineHeight: 1.5, color: ivory }}>{line}</div>
           <div style={{ display: "flex", fontSize: 22, color: dim }}>
             เปิดไพ่ฟรีที่ Turboztarot · คำทำนายเชิงสัญลักษณ์ ไม่ใช่คำยืนยันอนาคต

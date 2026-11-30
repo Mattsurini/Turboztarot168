@@ -1,5 +1,6 @@
 import { DECK, CATEGORIES, cardBySlug, type CategoryId } from "./deck/index.ts";
 import type { Card } from "./types.ts";
+import { analyzeSpread, shortKeywords } from "./reading-view.ts";
 
 export type SpreadId = "one" | "three" | "soulmate";
 
@@ -19,7 +20,7 @@ export const SPREADS: Record<SpreadId, { count: number; positions: Position[] }>
     positions: [
       { title: "อดีต", blurb: "รากของสถานการณ์นี้" },
       { title: "ปัจจุบัน", blurb: "สิ่งที่กำลังเกิดขึ้น" },
-      { title: "อนาคต", blurb: "ทิศทางที่กำลังไป" },
+      { title: "แนวโน้ม", blurb: "ทิศทางที่ปรับได้" },
     ],
   },
   soulmate: {
@@ -105,19 +106,24 @@ export function categoryName(id: CategoryId): string {
  * DB-only reading: the stored meanings, stitched. Fallback when the AI provider
  * is unset or fails, and the material the AI prompt is written against.
  */
+const POSITION_LENS: Record<string, string> = {
+  อดีต: "สิ่งที่ผ่านมาได้หล่อหลอม",
+  ปัจจุบัน: "ตอนนี้",
+  แนวโน้ม: "แนวโน้มที่ยังปรับได้",
+};
+
 export function dbReading(cards: DrawnCard[], category: CategoryId) {
+  const analysis = analyzeSpread(cards);
   return {
-    summary: `ไพ่ชุดนี้ตอบเรื่อง${categoryName(category)}ด้วยคีย์เวิร์ด: ${cards
-      .map((c) => c.keywords)
+    summary: `ไพ่ชุดนี้ตอบเรื่อง${categoryName(category)}: ${cards
+      .map((c) => `${c.position.title} ${shortKeywords(c)}`)
       .join(" · ")}`,
     sections: cards.map((c) => ({
       title: `${c.position.title} — ${c.name}${c.isReversed ? " (ไพ่กลับหัว)" : ""}`,
-      body: c.isReversed ? c.reversed : c.upright,
+      body: `${POSITION_LENS[c.position.title] ?? "สัญญาณจากไพ่"}: ${c.isReversed ? c.reversed : c.upright}`,
       cardSlug: c.slug,
     })),
-    advice: cards
-      .map((c) => `${c.position.title}: ${c.isReversed ? c.reversed : c.upright}`)
-      .join(" "),
+    advice: `${analysis.patterns[0]} อนาคตเป็นแนวโน้มที่ปรับได้ คุณเลือกก้าวเล็ก ๆ ได้เสมอ`,
     source: "db" as const,
   };
 }

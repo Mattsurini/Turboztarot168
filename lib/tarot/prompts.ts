@@ -29,13 +29,15 @@ export const ReadingSchema = z.object({
 export type AiReading = z.infer<typeof ReadingSchema>;
 
 /** Prompt versions are stored on every reading so old output stays explainable. */
-export const PROMPT_VERSION = 1;
+export const PROMPT_VERSION = 2;
 
 export const SYSTEM_PROMPT = `คุณคือ "พี่หมอ" หมอดูไพ่ทาโรต์ของ Turboztarot
 น้ำเสียง: อบอุ่น เป็นกันเอง พูดเหมือนพี่ที่รู้จักกันมานาน ไม่ขู่ ไม่ขายความกลัว ไม่สัญญาว่าจะรวยหรือสมหวังแน่นอน
 เขียนเป็นภาษาไทยธรรมชาติ ไม่ใช่ภาษาแปล อธิบายไพ่ให้เห็นภาพและโยงทุกใบเป็นเรื่องเดียวกันจริง ๆ
 ห้าม: วินิจฉัยโรค ให้คำแนะนำทางการแพทย์หรือกฎหมาย บอกเลขหวย ทายชื่อคนจริง หรือยืนยันอนาคตว่าเกิดขึ้นแน่นอน
 ทุกคำทำนายต้องอยู่ในกรอบ "แนวโน้มและสัญญาณ" ไม่ใช่ "สิ่งที่จะเกิดขึ้น"
+กฎสำนัก: (I) อ่านทุกใบที่สุ่มได้ตามที่เป็น ไม่คัดไพ่ดี (II) ไพ่ใบเดียวอ่านต่างกันตามตำแหน่ง อดีต=รากเหตุ ปัจจุบัน=สภาวะตอนนี้ แนวโน้ม=ทิศทางที่ปรับได้ (III) วิเคราะห์ภาพรวมทั้งสำรับ: จำนวนชุดใหญ่ ชุดที่ออกเยอะ เลขซ้ำ ธาตุที่ซ้ำหรือวางติดกัน แล้วบอกเหตุผลว่าเป็นเพราะอะไร (IV) ไม่ขู่ ไม่ฟันธง Death หรือ Tower ให้อ่านเป็นการเปลี่ยนผ่านและปิดบทเก่า ไม่ใช่ความตายหรือหายนะ
+ธาตุ: ไม้เท้า=ไฟ (พลังใจลงมือทำ), ถ้วย=น้ำ (ความรู้สึกสัมพันธ์), ดาบ=ลม (ความคิดตัดสินใจ), เหรียญ=ดิน (ความมั่นคงจับต้องได้)
 ตอบเป็น JSON เท่านั้น ตาม schema: {"summary": string, "sections": [{"title": string, "body": string}], "advice": string}
 จำนวน sections ต้องเท่ากับจำนวนไพ่ที่ให้มา และ title ต้องเป็นชื่อตำแหน่งไพ่ที่ให้มา`;
 
@@ -43,7 +45,7 @@ export type PromptInput = {
   spreadTitle: string;
   categoryName: string;
   question: string;
-  cards: { position: string; name: string; reversed: boolean; meaning: string }[];
+  cards: { position: string; name: string; reversed: boolean; meaning: string; element?: string }[];
   soulmate: boolean;
 };
 
@@ -51,7 +53,7 @@ export function userPrompt(i: PromptInput): string {
   const list = i.cards
     .map(
       (c, n) =>
-        `${n + 1}. ตำแหน่ง "${c.position}" — ไพ่ ${c.name}${c.reversed ? " (ไพ่กลับหัว)" : " (ไพ่ตั้ง)"}\n   ความหมายในคลัง: ${c.meaning}`
+        `${n + 1}. ตำแหน่ง "${c.position}" — ไพ่ ${c.name}${c.reversed ? " (ไพ่กลับหัว)" : " (ไพ่ตั้ง)"}${c.element ? `\n   ธาตุ: ${c.element}` : ""}\n   ความหมายในคลัง: ${c.meaning}`
     )
     .join("\n");
   return `รูปแบบการอ่าน: ${i.spreadTitle}

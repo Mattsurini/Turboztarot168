@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { DECK } from "@/lib/tarot/deck/index.ts";
 import { SPREADS, type SpreadId } from "@/lib/tarot/spread.ts";
+import { shuffle } from "@/lib/tarot/shuffle.ts";
 import { fanLayout, rowSlot } from "./fan";
 
 type Stage = "shuffle" | "cut" | "fan" | "picking" | "posting";
@@ -34,6 +35,7 @@ export default function TarotRitual({
   const router = useRouter();
   const reduced = useReducedMotion() === true;
   const stageRef = useRef<HTMLDivElement>(null);
+  const postingRef = useRef(false);
   const count = SPREADS[spread].count;
   const [stage, setStage] = useState<Stage>("shuffle");
   const [width, setWidth] = useState(0);
@@ -56,15 +58,29 @@ export default function TarotRitual({
     if (stage === "fan" && !reduced) stageRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
   }, [stage, reduced]);
 
-  // 78 face-down backs in DECK order; which backs end up where is ceremony, not data.
-  const backPool = useMemo(() => DECK.map((c) => ({ slug: c.slug, name: c.name })), []);
+  // True random: every back is shuffled with the browser CSPRNG before any pick.
+  const backPool = useMemo(() => {
+    const buf = new Uint32Array(1);
+    const random = () => crypto.getRandomValues(buf)[0] / 4294967296;
+    return shuffle(DECK.map((c) => ({ slug: c.slug, name: c.name })), random);
+  }, []);
   const layers = useMemo(() => (width ? fanLayout(width, backPool.length) : []), [width, backPool]);
 
-  async function post(slugs: string[]) {
+  const postIdRef = useRef("");
+  const [postSlugs, setPostSlugs] = useState<string[]>([]);
+
+  async function post(slugs: string[], retry = false) {
+    if (postingRef.current && !retry) return;
+    postingRef.current = true;
     setStage("posting");
     setBusy(true);
+    setError("");
     const id =
-      globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      retry && postIdRef.current
+        ? postIdRef.current
+        : globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    postIdRef.current = id;
+    setPostSlugs(slugs);
     try {
       const res = await fetch("/api/reading", {
         method: "POST",
@@ -80,6 +96,7 @@ export default function TarotRitual({
               ? "กดเร็วเกินไปนิด รอสักครู่แล้วลองอีกครั้ง"
               : "ระบบขัดข้องชั่วคราว ยังไม่ถูกหักโควตาของคุณ"
         );
+        postingRef.current = false;
         setBusy(false);
         setStage("fan");
         return;
@@ -87,6 +104,7 @@ export default function TarotRitual({
       router.push(`/free/result/${id}`);
     } catch {
       setError("เชื่อมต่อไม่ได้ ลองอีกครั้ง");
+      postingRef.current = false;
       setBusy(false);
       setStage("fan");
     }
@@ -100,14 +118,11 @@ export default function TarotRitual({
   }
 
   function placeHeld() {
-    if (!held || busy || picked.length >= count) return;
-    // 2nd tap: place — still face-down; the reveal is the result page.
-    const isLast = picked.length + 1 === count;
-    setPicked((p) => [...p, { ...held }]);
+    if (!held || postingRef.current || picked.length >= count) return;
+    const next = [...picked, held];
+    setPicked(next);
     setHeld(null);
-    // POST directly from the tap: no effect, no StrictMode double-invoke, and the
-    // `busy` flag above already guards against rapid double taps.
-    if (isLast) void post([...picked.map((p) => p.slug), held!.slug]);
+    if (next.length === count) void post(next.map((p) => p.slug));
   }
 
   const hint =
@@ -117,13 +132,21 @@ export default function TarotRitual({
         ? "กดที่กองไพ่เพื่อตัด"
         : stage === "fan" || stage === "picking"
           ? `แตะเลือกไพ่ ${picked.length + 1}/${count} — แตะอีกครั้งเพื่อวางลงตำแหน่ง`
-          : "กำลังเปิดคำทำนาย…";
+          : "AI กำลังอ่านไพ่… อาจใช้เวลาสักครู่ กรุณาอย่ารีเฟรชหน้า";
 
   return (
     <div className={`taro-ritual taro-ritual--${stage}`}>
       <p className="taro-ritual__hint" aria-live="polite">
-        {error ? " " : hint}
+        {error ? (
+          " "
+        ) : (
+          <>
+            {stage === "posting" && <span className="taro-spinner" aria-hidden="true" />}
+            {hint}
+          </>
+        )}
       </p>
+      <p className="taro-fairness">สุ่มจริงทุกใบ · ไม่คัดเฉพาะไพ่ดี</p>
 
       <div className="taro-ritual__stage" ref={stageRef}>
         {stage === "shuffle" && (
@@ -188,7 +211,7 @@ export default function TarotRitual({
                   <div className="taro-ritual__pickcard">
                     <CardBack />
                   </div>
-                  <figcaption>{SPREADS[spread].positions[i].title}</figcaption>
+                  <figcaption>{SPREADS[spread].positions[i]?.title ?? ""}</figcaption>
                 </motion.figure>
               );
             })}
@@ -216,9 +239,19 @@ export default function TarotRitual({
       </div>
 
       {error && (
-        <p className="taro-error" role="alert">
-          {error}
-        </p>
+        <div className="taro-error" role="alert">
+          <p>{error}</p>
+          {postSlugs.length > 0 && (
+            <button
+              type="button"
+              className="btn btn--gold"
+              disabled={busy}
+              onClick={() => void post(postSlugs, true)}
+            >
+              ลองส่งอีกครั้ง
+            </button>
+          )}
+        </div>
       )}
 
       <div className="taro-ritual__acts">

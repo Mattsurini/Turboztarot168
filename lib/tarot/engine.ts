@@ -3,6 +3,7 @@ import { markServed, refund, reserve } from "../quota";
 import { getReading } from "../quota";
 import { readWithAi } from "./ai";
 import { PROMPT_VERSION } from "./prompts";
+import { elementLabel } from "./elements.ts";
 import { CATEGORIES, type CategoryId } from "./deck/index.ts";
 import { SPREADS, categoryName, dbReading, drawPicks, type SpreadId } from "./spread.ts";
 import { z } from "zod";
@@ -60,6 +61,7 @@ export async function createReading(
         name: c.name,
         reversed: c.isReversed,
         meaning: c.isReversed ? c.reversed : c.upright,
+        element: elementLabel(c),
       })),
     });
 

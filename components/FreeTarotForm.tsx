@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CATEGORIES } from "@/lib/tarot/categories";
 import type { SpreadId } from "@/lib/tarot/spread.ts";
 import TarotRitual from "./ritual/TarotRitual";
@@ -16,18 +16,29 @@ export default function FreeTarotForm() {
   const [category, setCategory] = useState<string>("love");
   const [question, setQuestion] = useState("");
   const [remaining, setRemaining] = useState<number | null>(null);
+  const [quotaErr, setQuotaErr] = useState(false);
   const [inRitual, setInRitual] = useState(false);
+  const quotaRequested = useRef(false);
 
   useEffect(() => {
+    // StrictMode replays effects in dev; one visitor mount needs one quota read.
+    if (quotaRequested.current) return;
+    quotaRequested.current = true;
     fetch("/api/quota")
       .then((r): Promise<{ remaining: number } | null> => (r.ok ? r.json() : Promise.resolve(null)))
-      .then((d) => d && setRemaining(d.remaining))
-      .catch(() => {});
+      .then((d) => {
+        if (d && typeof d.remaining === "number") setRemaining(d.remaining);
+        else setQuotaErr(true);
+      })
+      .catch(() => setQuotaErr(true));
   }, []);
 
   const hint = useMemo(
-    () => CATEGORIES.find((c) => c.id === category)?.hint ?? "",
-    [category]
+    () =>
+      spread === "soulmate"
+        ? "ไพ่เช็กเนื้อคู่จะอ่านเรื่องความรักเป็นหลัก — ตัวตน รูปลักษณ์ จุดพบ จังหวะ และสัญญาณรู้จัก"
+        : CATEGORIES.find((c) => c.id === category)?.hint ?? "",
+    [category, spread]
   );
 
   if (inRitual) {
@@ -59,7 +70,10 @@ export default function FreeTarotForm() {
                 name="spread"
                 value={m.id}
                 checked={spread === m.id}
-                onChange={() => setSpread(m.id)}
+                onChange={() => {
+                  setSpread(m.id);
+                  if (m.id === "soulmate") setCategory("love");
+                }}
               />
               <span className="taro-mode__count">{m.count}</span>
               <span className="taro-mode__name">{m.name}</span>
@@ -73,12 +87,16 @@ export default function FreeTarotForm() {
         <legend>ถามเรื่องอะไร</legend>
         <div className="taro-cats">
           {CATEGORIES.map((c) => (
-            <label key={c.id} className={`taro-cat ${category === c.id ? "is-on" : ""}`}>
+            <label
+              key={c.id}
+              className={`taro-cat ${category === c.id ? "is-on" : ""} ${spread === "soulmate" && c.id !== "love" ? "is-off" : ""}`}
+            >
               <input
                 type="radio"
                 name="category"
                 value={c.id}
                 checked={category === c.id}
+              disabled={spread === "soulmate" && c.id !== "love"}
                 onChange={() => setCategory(c.id)}
               />
               {c.name}
@@ -101,13 +119,22 @@ export default function FreeTarotForm() {
         <p className="taro-hint">{question.length}/500 — ถ้าไม่ใส่ พี่หมอจะอ่านภาพรวมของหมวดที่เลือก</p>
       </div>
 
-      <button className="btn btn--gold taro-submit" disabled={remaining === null || remaining === 0}>สับไพ่และเปิดคำทำนาย</button>
-      <p className="taro-hint taro-quota">
-        {remaining === null
-          ? "ฟรี 3 ครั้ง/วัน"
-          : remaining > 0
+      <button
+        type="button"
+        className="btn btn--gold taro-submit"
+        disabled={(remaining !== null && remaining === 0) || quotaErr}
+        onClick={() => setInRitual(true)}
+      >
+        สับไพ่และเปิดคำทำนาย
+      </button>
+      <p className="taro-hint taro-quota" role="status">
+        {remaining !== null
+          ? remaining > 0
             ? `วันนี้เหลือ ${remaining} ครั้งจาก 3 ครั้ง`
-            : "วันนี้ใช้ครบ 3 ครั้งแล้ว รีเซ็ตเที่ยงคืนเวลาไทย"}
+            : "วันนี้ใช้ครบ 3 ครั้งแล้ว รีเซ็ตเที่ยงคืนเวลาไทย"
+          : quotaErr
+            ? "โหลดโควตาไม่ได้ ลองรีเฟรชหน้านี้"
+            : "ฟรี 3 ครั้ง/วัน"}
       </p>
     </form>
   );
